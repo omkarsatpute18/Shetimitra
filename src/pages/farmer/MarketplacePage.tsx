@@ -34,6 +34,7 @@ export default function MarketplacePage() {
   const [selectedCrop, setSelectedCrop] = React.useState('ALL')
   const [verifiedOnly, setVerifiedOnly] = React.useState(false)
   const [minRating, setMinRating] = React.useState('0')
+  const [buyerCategory, setBuyerCategory] = React.useState<'ALL' | 'bulk_buyer' | 'consumer_group'>('ALL')
   const [offerModalBuyer, setOfferModalBuyer] = React.useState<Buyer | null>(null)
   const [offerQty, setOfferQty] = React.useState(1500)
   const [offerPrice, setOfferPrice] = React.useState(3100)
@@ -50,15 +51,18 @@ export default function MarketplacePage() {
       const matchCrop =
         selectedCrop === 'ALL' || b.cropsRequired.includes(selectedCrop)
 
+      const matchCategory =
+        buyerCategory === 'ALL' || b.buyerType === buyerCategory
+
       const matchVerified = !verifiedOnly || b.verificationStatus === 'platform'
 
       const avgRating =
         (b.rating.payment + b.rating.communication + b.rating.priceFairness + b.rating.experience) / 4
       const matchRating = avgRating >= Number(minRating)
 
-      return matchSearch && matchCrop && matchVerified && matchRating
+      return matchSearch && matchCrop && matchCategory && matchVerified && matchRating
     })
-  }, [searchQuery, selectedCrop, verifiedOnly, minRating])
+  }, [searchQuery, selectedCrop, buyerCategory, verifiedOnly, minRating])
 
   const handleSendOffer = (e: React.FormEvent) => {
     e.preventDefault()
@@ -111,6 +115,72 @@ export default function MarketplacePage() {
         >
           🤝 शेजाऱ्यांसोबत एकत्र विक्री करा
         </Button>
+      </div>
+
+      {/* Category Tabs: Bulk Buyers vs Direct Consumers */}
+      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-gray-100 p-1.5 rounded-2xl border border-gray-200">
+        <div className="flex items-center gap-1.5 flex-1">
+          <button
+            onClick={() => setBuyerCategory('ALL')}
+            className={`flex-1 sm:flex-initial px-4 py-2 rounded-xl text-xs font-bold transition ${
+              buyerCategory === 'ALL'
+                ? 'bg-white text-gray-900 shadow-sm border border-gray-200'
+                : 'text-gray-600 hover:text-gray-900'
+            }`}
+          >
+            सर्व खरेदीदार ({buyers.length})
+          </button>
+          <button
+            onClick={() => setBuyerCategory('bulk_buyer')}
+            className={`flex-1 sm:flex-initial px-4 py-2 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 ${
+              buyerCategory === 'bulk_buyer'
+                ? 'bg-sky-700 text-white shadow-sm'
+                : 'text-gray-600 hover:text-gray-900'
+            }`}
+          >
+            <Building2 className="h-3.5 w-3.5" />
+            <span>🏢 मोठे खरेदीदार व उद्योग (Bulk Buyers)</span>
+          </button>
+          <button
+            onClick={() => setBuyerCategory('consumer_group')}
+            className={`flex-1 sm:flex-initial px-4 py-2 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 ${
+              buyerCategory === 'consumer_group'
+                ? 'bg-emerald-700 text-white shadow-sm'
+                : 'text-gray-600 hover:text-gray-900'
+            }`}
+          >
+            <ShieldCheck className="h-3.5 w-3.5" />
+            <span>👥 थेट ग्राहक व सोसायट्या (Direct Consumers)</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Direct Benefits Banner */}
+      <div className="p-4 rounded-2xl bg-gradient-to-r from-emerald-50 via-teal-50 to-sky-50 border border-emerald-200 flex flex-col md:flex-row md:items-center justify-between gap-4 text-xs">
+        <div className="flex items-start gap-3">
+          <div className="p-2.5 rounded-xl bg-emerald-600 text-white font-bold flex-shrink-0">
+            🎯
+          </div>
+          <div>
+            <div className="font-extrabold text-emerald-950 text-sm">
+              थेट डिजिटल बाजारपेठेचे फायदे (Direct Market Linkage)
+            </div>
+            <p className="text-gray-600 mt-0.5">
+              मध्यस्थ दलाल वगळल्यामुळे थेट व्यवहार: शेतकरी आणि ग्राहक दोघांचाही थेट फायदा!
+            </p>
+          </div>
+        </div>
+        <div className="flex items-center gap-2 flex-wrap">
+          <Badge variant="success" size="md" className="font-bold">
+            🌾 शेतकऱ्याला जादा हमीभाव (+१५% ते +२४%)
+          </Badge>
+          <Badge variant="primary" size="md" className="font-bold">
+            🛒 ग्राहकांना रास्त दर (-२०% ते -२८% बचत)
+          </Badge>
+          <Badge variant="default" size="md" className="font-bold">
+            ⚡ शून्य दलाली व पुरवठा साखळी सुलभता
+          </Badge>
+        </div>
       </div>
 
       {/* Filter Bar */}
@@ -208,6 +278,15 @@ export default function MarketplacePage() {
                     <div className="min-w-0">
                       <div className="flex items-center gap-1.5 flex-wrap">
                         <h3 className="font-bold text-gray-900 text-base leading-snug">{b.companyName}</h3>
+                        {b.buyerType === 'consumer_group' ? (
+                          <Badge variant="primary" size="sm" className="bg-emerald-100 text-emerald-800 font-bold border-emerald-300">
+                            👥 थेट ग्राहक / सोसायटी
+                          </Badge>
+                        ) : (
+                          <Badge variant="default" size="sm" className="bg-sky-100 text-sky-800 font-bold border-sky-300">
+                            🏢 घाऊक खरेदीदार / उद्योग
+                          </Badge>
+                        )}
                         {b.verificationStatus === 'platform' ? (
                           <Badge variant="success" size="sm" className="gap-1 font-bold">
                             <ShieldCheck className="h-3 w-3" /> अधिकृत पडताळणी
@@ -221,6 +300,23 @@ export default function MarketplacePage() {
                         <span>{b.location}</span>
                         <span>•</span>
                         <span>संपर्क: {b.contactName}</span>
+                      </div>
+                      <div className="flex items-center gap-1.5 flex-wrap pt-1.5">
+                        {b.farmerPremiumPct && (
+                          <span className="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-900 font-bold text-[11px]">
+                            🌾 शेतकरी भाव: +{b.farmerPremiumPct}%
+                          </span>
+                        )}
+                        {b.consumerSavingsPct && (
+                          <span className="px-2 py-0.5 rounded-md bg-sky-100 text-sky-900 font-bold text-[11px]">
+                            🛒 ग्राहक बचत: -{b.consumerSavingsPct}%
+                          </span>
+                        )}
+                        {b.minOrderQtyKg && (
+                          <span className="px-2 py-0.5 rounded-md bg-gray-100 text-gray-700 font-medium text-[11px]">
+                            किमान लॉट: {b.minOrderQtyKg} kg
+                          </span>
+                        )}
                       </div>
                     </div>
                   </div>

@@ -49,9 +49,9 @@ const roleCards: RoleCard[] = [
   {
     role: UserRole.Transport,
     labelKey: 'roles.transport',
-    title: '🚛 गाडी मालक / वाहतूक (Transport)',
+    title: '🚛 वाहतूक ऑपरेटर (Transport Operator)',
     icon: Truck,
-    description: 'रस्त्यातील शेतकरी शोधा, रिकाम्या गाडीत जागा भरा आणि सुरक्षित थेट कमाई मिळवा.',
+    description: 'रस्त्यातील शेतकरी शोधा, रिकाम्या गाडीत जागा भरा आणि AI मार्ग नियोजनाने अधिक नफा मिळवा.',
     gradient: 'from-earth-50 to-sky-50 hover:from-earth-100 hover:to-sky-100',
     accent: 'text-earth-900',
   },

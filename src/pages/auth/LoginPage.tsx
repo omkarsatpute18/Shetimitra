@@ -227,8 +227,8 @@ export default function LoginPage() {
             </h1>
             <p className="text-xs sm:text-sm text-gray-500">
               {i18n.language === 'mr'
-                ? 'शेतकरी, व्यापारी आणि गाडी मालकांसाठी स्वतंत्र सुरक्षित प्रवेश'
-                : 'Separate verified login for Farmers, Merchants & Transporters'}
+                ? 'शेतकरी, व्यापारी, थेट ग्राहक आणि वाहतूक ऑपरेटरसाठी स्वतंत्र सुरक्षित प्रवेश'
+                : 'Separate verified login for Farmers, Buyers & Transport Operators'}
             </p>
           </div>
 
@@ -267,7 +267,7 @@ export default function LoginPage() {
               }`}
             >
               <Truck className="h-4 w-4" />
-              <span>🚛 गाडी मालक (Truck)</span>
+              <span>🚛 वाहतूक ऑपरेटर (Transport)</span>
             </button>
 
             <button
@@ -299,7 +299,7 @@ export default function LoginPage() {
                     : selectedRole === 'buyer'
                     ? 'खरेदीदार / व्यापारी लॉगिन (Buyer Portal)'
                     : selectedRole === 'transport'
-                    ? 'गाडी मालक लॉगिन (Transporter Portal)'
+                    ? 'वाहतूक ऑपरेटर लॉगिन (Transport Operator Portal)'
                     : 'शेतकरी उत्पादक कंपनी (FPO Portal)'}
                 </h3>
               </div>
@@ -340,7 +340,7 @@ export default function LoginPage() {
                         : selectedRole === 'buyer'
                         ? 'व्यापारी मोबाईल नंबर (Business Mobile) *'
                         : selectedRole === 'transport'
-                        ? 'गाडी मालकाचा मोबाईल (Driver/Owner Mobile) *'
+                        ? 'वाहतूक ऑपरेटरचा मोबाईल (Transport Operator Mobile) *'
                         : 'अधिकृत मोबाईल नंबर *'}
                     </span>
                     <span className="text-[11px] text-primary-700 font-normal">
@@ -645,7 +645,7 @@ export default function LoginPage() {
                     {u.name}
                   </div>
                   <div className="text-[11px] text-gray-500 truncate">
-                    {u.role.toUpperCase()} • +91 {u.phone}
+                    {u.role === 'transport' ? 'TRANSPORT OPERATOR' : u.role.toUpperCase()} • +91 {u.phone}
                   </div>
                 </div>
                 <span className="text-primary-700 font-bold text-[11px] flex-shrink-0">

@@ -16,7 +16,10 @@ export const buyers: Buyer[] = [
     phone: '+91 98810 11111',
     email: 'procurement@abcagro.com',
     annualVolume: 5000,
-    gstin: '27ABCDE1234F1Z5'
+    gstin: '27ABCDE1234F1Z5',
+    buyerType: 'bulk_buyer',
+    farmerPremiumPct: 14,
+    minOrderQtyKg: 1000
   },
   {
     id: 'B2',
@@ -32,7 +35,10 @@ export const buyers: Buyer[] = [
     phone: '+91 98810 22222',
     email: 'orders@perfectgrains.in',
     annualVolume: 12000,
-    gstin: '27FGHIJ5678K2L6'
+    gstin: '27FGHIJ5678K2L6',
+    buyerType: 'bulk_buyer',
+    farmerPremiumPct: 16,
+    minOrderQtyKg: 2000
   },
   {
     id: 'B3',
@@ -47,7 +53,10 @@ export const buyers: Buyer[] = [
     cropsRequired: ['C1', 'C2'],
     phone: '+91 98810 33333',
     annualVolume: 8000,
-    gstin: '27KLMNO9012P3Q7'
+    gstin: '27KLMNO9012P3Q7',
+    buyerType: 'bulk_buyer',
+    farmerPremiumPct: 12,
+    minOrderQtyKg: 1500
   },
   {
     id: 'B4',
@@ -63,7 +72,10 @@ export const buyers: Buyer[] = [
     phone: '+91 98810 44444',
     email: 'purchase@soyaprocessors.com',
     annualVolume: 3500,
-    gstin: '27PQRST3456U4R8'
+    gstin: '27PQRST3456U4R8',
+    buyerType: 'bulk_buyer',
+    farmerPremiumPct: 15,
+    minOrderQtyKg: 1000
   },
   {
     id: 'B5',
@@ -78,7 +90,10 @@ export const buyers: Buyer[] = [
     cropsRequired: ['C5'],
     phone: '+91 98810 55555',
     annualVolume: 6000,
-    gstin: '27UVWXY7890V5S9'
+    gstin: '27UVWXY7890V5S9',
+    buyerType: 'bulk_buyer',
+    farmerPremiumPct: 13,
+    minOrderQtyKg: 2500
   },
   {
     id: 'B6',
@@ -94,7 +109,10 @@ export const buyers: Buyer[] = [
     phone: '+91 98810 66666',
     email: 'buy@mumbairice.com',
     annualVolume: 20000,
-    gstin: '27ZABCD1234W6T0'
+    gstin: '27ZABCD1234W6T0',
+    buyerType: 'bulk_buyer',
+    farmerPremiumPct: 18,
+    minOrderQtyKg: 3000
   },
   {
     id: 'B7',
@@ -108,7 +126,10 @@ export const buyers: Buyer[] = [
     pastTransactions: 88,
     cropsRequired: ['C1', 'C2', 'C4'],
     phone: '+91 98810 77777',
-    annualVolume: 2500
+    annualVolume: 2500,
+    buyerType: 'bulk_buyer',
+    farmerPremiumPct: 15,
+    minOrderQtyKg: 1000
   },
   {
     id: 'B8',
@@ -122,7 +143,87 @@ export const buyers: Buyer[] = [
     pastTransactions: 42,
     cropsRequired: ['C3', 'C4', 'C6', 'C7'],
     phone: '+91 98810 88888',
-    annualVolume: 1800
+    annualVolume: 1800,
+    buyerType: 'bulk_buyer',
+    farmerPremiumPct: 11,
+    minOrderQtyKg: 800
+  },
+  // Direct Consumers & Housing Society Collectives (Direct Farm-to-Consumer linkage)
+  {
+    id: 'B9',
+    companyName: 'पुणे ग्राहक सहकारी संघ (Pune Consumer Collective)',
+    contactName: 'सुनीता जोशी (खरेदी प्रतिनिधी)',
+    location: 'कोथरूड व बाणेर, पुणे',
+    lat: 18.5074,
+    lng: 73.8077,
+    verificationStatus: VerificationStatus.Platform,
+    rating: { payment: 5.0, communication: 4.9, priceFairness: 4.8, experience: 4.9 },
+    pastTransactions: 148,
+    cropsRequired: ['C1', 'C2', 'C6', 'C3'],
+    phone: '+91 98810 99111',
+    email: 'consumer.pune@grahaksangh.org',
+    annualVolume: 850,
+    buyerType: 'consumer_group',
+    farmerPremiumPct: 22,
+    consumerSavingsPct: 26,
+    minOrderQtyKg: 200
+  },
+  {
+    id: 'B10',
+    companyName: 'अमनोरा टाऊनशिप रेसिडेंट्स वेल्फेअर ग्रुप',
+    contactName: 'रोहित कुलकर्णी (सोसायटी सेक्रेटरी)',
+    location: 'हडपसर, पुणे',
+    lat: 18.5173,
+    lng: 73.9392,
+    verificationStatus: VerificationStatus.Platform,
+    rating: { payment: 4.9, communication: 4.8, priceFairness: 4.9, experience: 4.8 },
+    pastTransactions: 94,
+    cropsRequired: ['C1', 'C2', 'C3'],
+    phone: '+91 98810 99222',
+    email: 'rwa.procure@amanora-residents.in',
+    annualVolume: 620,
+    buyerType: 'consumer_group',
+    farmerPremiumPct: 20,
+    consumerSavingsPct: 24,
+    minOrderQtyKg: 150
+  },
+  {
+    id: 'B11',
+    companyName: 'मुंबई डायरेक्ट ग्राहक नेटवर्क (दादर-ठाणे कलेक्टिव्ह)',
+    contactName: 'नंदिनी सावंत',
+    location: 'दादर व ठाणे पश्चिम, मुंबई',
+    lat: 19.0178,
+    lng: 72.8478,
+    verificationStatus: VerificationStatus.Platform,
+    rating: { payment: 4.8, communication: 4.7, priceFairness: 4.7, experience: 4.8 },
+    pastTransactions: 215,
+    cropsRequired: ['C1', 'C2', 'C6', 'C7'],
+    phone: '+91 98810 99333',
+    email: 'direct@mumbaiconsumers.org',
+    annualVolume: 1400,
+    buyerType: 'consumer_group',
+    farmerPremiumPct: 24,
+    consumerSavingsPct: 28,
+    minOrderQtyKg: 300
+  },
+  {
+    id: 'B12',
+    companyName: 'नाशिक सिटी रेसिडेंट्स अपार्टमेंट असोसिएशन',
+    contactName: 'दिलीप तांबडे',
+    location: 'गंगापूर रोड, नाशिक',
+    lat: 19.9975,
+    lng: 73.7658,
+    verificationStatus: VerificationStatus.Platform,
+    rating: { payment: 4.7, communication: 4.6, priceFairness: 4.8, experience: 4.7 },
+    pastTransactions: 62,
+    cropsRequired: ['C1', 'C2', 'C3', 'C4'],
+    phone: '+91 98810 99444',
+    email: 'nashik.residents@gmail.com',
+    annualVolume: 420,
+    buyerType: 'consumer_group',
+    farmerPremiumPct: 19,
+    consumerSavingsPct: 23,
+    minOrderQtyKg: 100
   }
 ];
 
@@ -131,3 +232,7 @@ export const getBuyerById = (id: string): Buyer | undefined =>
 
 export const getVerifiedBuyers = (): Buyer[] =>
   buyers.filter((b) => b.verificationStatus === VerificationStatus.Platform);
+
+export const getBuyersByType = (type: 'bulk_buyer' | 'consumer_group'): Buyer[] =>
+  buyers.filter((b) => b.buyerType === type);
+

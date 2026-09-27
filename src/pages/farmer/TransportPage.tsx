@@ -6,6 +6,8 @@ import {
   Plus,
   Phone,
   ShieldCheck,
+  MapPin,
+  CheckCircle2,
 } from 'lucide-react'
 import { Card, CardContent } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
@@ -18,16 +20,23 @@ import { useNotifications } from '@/context/NotificationContext'
 import { transportProviders } from '@/data/transportProviders'
 import { crops } from '@/data/crops'
 import { useRole } from '@/context/RoleContext'
+import { getAIRouteOptimization } from '@/services/aiService'
+import type { OptimizedRouteResult } from '@/types'
 
 export default function TransportPage() {
   const navigate = useNavigate()
   const { addNotification } = useNotifications()
   const { currentUser } = useRole()
 
-  const [activeTab, setActiveTab] = React.useState<'farmer' | 'transporter'>('farmer')
+  const [activeTab, setActiveTab] = React.useState<'farmer' | 'transporter' | 'ai_route'>('farmer')
   const [isPostModalOpen, setIsPostModalOpen] = React.useState(false)
   const [isBookModalOpen, setIsBookModalOpen] = React.useState(false)
   const [selectedProvider, setSelectedProvider] = React.useState(transportProviders[0])
+  const [optimizedRoute, setOptimizedRoute] = React.useState<OptimizedRouteResult | null>(null)
+
+  React.useEffect(() => {
+    void getAIRouteOptimization().then(setOptimizedRoute)
+  }, [])
 
   // Shared Truck Pooling Simulation State
   const truckCapacityKg = 5000
@@ -109,7 +118,7 @@ export default function TransportPage() {
       </div>
 
       {/* Tabs */}
-      <div className="flex rounded-xl bg-gray-100 p-1 max-w-md">
+      <div className="flex rounded-xl bg-gray-100 p-1 max-w-2xl gap-1">
         <button
           onClick={() => setActiveTab('farmer')}
           className={`flex-1 py-2.5 text-xs font-bold rounded-lg transition-all ${
@@ -125,6 +134,15 @@ export default function TransportPage() {
           }`}
         >
           📋 स्थानिक गाडी मालकांची यादी (Fleet)
+        </button>
+        <button
+          onClick={() => setActiveTab('ai_route')}
+          className={`flex-1 py-2.5 text-xs font-bold rounded-lg transition-all flex items-center justify-center gap-1 ${
+            activeTab === 'ai_route' ? 'bg-sky-700 text-white shadow-xs' : 'text-gray-600 hover:text-gray-900'
+          }`}
+        >
+          <Route className="h-3.5 w-3.5" />
+          <span>⚡ AI मार्ग अनुकूलन (AI Route)</span>
         </button>
       </div>
 
@@ -364,6 +382,125 @@ export default function TransportPage() {
           ))}
         </div>
       )}
+
+      {/* AI Route Optimization View */}
+      {activeTab === 'ai_route' && optimizedRoute && (
+        <div className="space-y-6">
+          {/* Header Card */}
+          <Card className="border-2 border-sky-300 bg-gradient-to-r from-sky-900 via-sky-800 to-indigo-900 text-white shadow-md overflow-hidden">
+            <div className="p-6 space-y-4">
+              <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div className="space-y-1">
+                  <div className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold backdrop-blur-md">
+                    <span className="flex h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
+                    AI व्हेईकल राऊटिंग अल्गोरिदम • पुरवठा साखळी सुधारणा
+                  </div>
+                  <h2 className="text-xl sm:text-2xl font-black">
+                    मल्टी-फार्म पिकअप आणि थेट ग्राहक/प्लॅन्ट वितरण मार्ग
+                  </h2>
+                  <p className="text-xs text-sky-100">
+                    वाहतूकदार: <strong>{optimizedRoute.transporterName}</strong> • वाहन: <strong>{optimizedRoute.vehicleType}</strong>
+                  </p>
+                </div>
+
+                <div className="text-left md:text-right">
+                  <div className="text-xs text-sky-200 font-semibold">कार्यक्षमता वाढ</div>
+                  <div className="text-3xl font-black text-emerald-400">+{optimizedRoute.efficiencyGainPct}%</div>
+                  <div className="text-[11px] text-sky-200">परतीची फेरी ०% रिकामी</div>
+                </div>
+              </div>
+            </div>
+          </Card>
+
+          {/* Metrics Grid */}
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div className="p-4 bg-sky-50 rounded-2xl border border-sky-200 space-y-1">
+              <span className="text-xs text-sky-800 font-bold">एकूण अंतर बचत</span>
+              <div className="text-2xl font-black text-sky-900">{optimizedRoute.distanceSavedKm} km</div>
+              <p className="text-[11px] text-sky-700">{optimizedRoute.totalDistanceKm} km (मूळ: {optimizedRoute.originalDistanceKm} km)</p>
+            </div>
+            <div className="p-4 bg-emerald-50 rounded-2xl border border-emerald-200 space-y-1">
+              <span className="text-xs text-emerald-800 font-bold">इंधन व पैशांची बचत</span>
+              <div className="text-2xl font-black text-emerald-900">₹{optimizedRoute.costSavedRs}</div>
+              <p className="text-[11px] text-emerald-700">{optimizedRoute.fuelSavedLiters} L डिझेल वाचले</p>
+            </div>
+            <div className="p-4 bg-amber-50 rounded-2xl border border-amber-200 space-y-1">
+              <span className="text-xs text-amber-800 font-bold">शेतकऱ्यांचा भाडे खर्च</span>
+              <div className="text-2xl font-black text-amber-900">-३८% सूट</div>
+              <p className="text-[11px] text-amber-700">एकत्रित माल भरल्याने</p>
+            </div>
+            <div className="p-4 bg-purple-50 rounded-2xl border border-purple-200 space-y-1">
+              <span className="text-xs text-purple-800 font-bold">कार्बन उत्सर्जन घट</span>
+              <div className="text-2xl font-black text-purple-900">{optimizedRoute.co2ReductionKg} kg</div>
+              <p className="text-[11px] text-purple-700">हरित व कार्यक्षम वाहतूक</p>
+            </div>
+          </div>
+
+          {/* Sequential Waypoint Map/List */}
+          <Card className="border-gray-200 shadow-sm">
+            <CardContent className="p-6 space-y-4">
+              <div className="flex items-center justify-between border-b border-gray-100 pb-3">
+                <div className="flex items-center gap-2">
+                  <Route className="h-5 w-5 text-sky-700" />
+                  <h3 className="font-bold text-gray-900 text-base">
+                    AI अनुकूलित थांबे व माल उचलण्याचा क्रम (Optimal Waypoint Order)
+                  </h3>
+                </div>
+                <Badge variant="success" size="sm">
+                  अनुमानित वेळ: {optimizedRoute.estimatedTimeHours} तास
+                </Badge>
+              </div>
+
+              <div className="relative space-y-4 pl-6 before:absolute before:left-3 before:top-3 before:bottom-3 before:w-0.5 before:bg-sky-200">
+                {optimizedRoute.stops.map((stop) => (
+                  <div key={stop.id} className="relative flex items-start gap-4">
+                    <div className={`absolute -left-6 top-1 h-6 w-6 rounded-full flex items-center justify-center text-xs font-black shadow-xs ${
+                      stop.type === 'pickup'
+                        ? 'bg-amber-500 text-white'
+                        : 'bg-emerald-600 text-white'
+                    }`}>
+                      {stop.stopOrder}
+                    </div>
+
+                    <div className="flex-1 p-3.5 bg-gray-50 rounded-xl border border-gray-200 space-y-1">
+                      <div className="flex items-center justify-between text-xs">
+                        <span className="font-bold text-gray-900 text-sm">{stop.name}</span>
+                        <Badge variant={stop.type === 'pickup' ? 'warning' : 'success'} size="sm">
+                          {stop.type === 'pickup' ? 'माल भरणे (Pickup)' : 'माल पोहोचवणे (Delivery)'} • {stop.eta}
+                        </Badge>
+                      </div>
+                      <div className="flex items-center gap-2 text-xs text-gray-600">
+                        <MapPin className="h-3.5 w-3.5 text-gray-400" />
+                        <span>{stop.location}</span>
+                        <span>•</span>
+                        <span className="font-bold text-gray-800">{stop.crop} ({stop.produceKg} kg)</span>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              <div className="p-4 bg-emerald-50 rounded-xl border border-emerald-200 text-xs text-emerald-950 flex flex-col sm:flex-row sm:items-center justify-between gap-3 mt-4">
+                <div className="flex items-center gap-2">
+                  <CheckCircle2 className="h-4 w-4 text-emerald-600 flex-shrink-0" />
+                  <span>
+                    <strong>थेट फायदा:</strong> शेतकरी आणि FPO चा माल एकाच अनुकूलित फेरीत थेट ग्राहक सोसायट्या आणि कारखान्यांपर्यंत विनाथांबा पोहोचतो, ज्यामुळे पुरवठा साखळीतील नुकसान (transit loss) शून्य होते.
+                  </span>
+                </div>
+                <Button
+                  variant="primary"
+                  size="sm"
+                  onClick={() => setIsBookModalOpen(true)}
+                  className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold whitespace-nowrap text-xs shadow-xs"
+                >
+                  या मार्गावर जागा बुक करा
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      )}
+
 
       {/* Post Transport Modal in Marathi */}
       {isPostModalOpen && (

@@ -28,7 +28,8 @@ import { VoiceButton } from '@/components/ui/VoiceButton'
 import { crops } from '@/data/crops'
 import { markets } from '@/data/markets'
 import { getPriceHistory } from '@/services/marketService'
-import type { PriceRecord, Market } from '@/types'
+import { getAIDemandForecast } from '@/services/aiService'
+import type { PriceRecord, Market, DemandForecast } from '@/types'
 
 export default function PriceDiscoveryPage() {
   const navigate = useNavigate()
@@ -45,6 +46,8 @@ export default function PriceDiscoveryPage() {
   const [selectedMarketForCompare, setSelectedMarketForCompare] = React.useState<Market | null>(null)
   const [quantityKg, setQuantityKg] = React.useState<number>(2000)
 
+  const [cropForecast, setCropForecast] = React.useState<DemandForecast | null>(null)
+
   const selectedCrop = crops.find((c) => c.id === selectedCropId) ?? crops[0]
   const currentMsp = selectedCrop.sampleMsp
 
@@ -52,6 +55,9 @@ export default function PriceDiscoveryPage() {
     const daysNumber = dateRange === '7d' ? 7 : dateRange === '30d' ? 30 : 90
     void getPriceHistory(selectedCropId, daysNumber).then((data) => {
       setHistoryData(data)
+    })
+    void getAIDemandForecast(selectedCropId).then((res) => {
+      setCropForecast(res[0] ?? null)
     })
   }, [selectedCropId, dateRange])
 
@@ -169,6 +175,52 @@ export default function PriceDiscoveryPage() {
           </CardContent>
         </Card>
       </div>
+
+      {/* AI Demand Forecast Highlight */}
+      {cropForecast && (
+        <div className="p-4 rounded-2xl bg-gradient-to-r from-emerald-50 via-teal-50 to-primary-50 border border-emerald-200 flex flex-col md:flex-row md:items-center justify-between gap-4 text-xs shadow-xs">
+          <div className="flex items-start gap-3">
+            <div className="p-2.5 rounded-xl bg-emerald-600 text-white font-black text-sm flex-shrink-0">
+              📈 AI
+            </div>
+            <div>
+              <div className="flex items-center gap-2 flex-wrap">
+                <span className="font-extrabold text-emerald-950 text-sm">
+                  {cropForecast.cropName} — पुढील {cropForecast.forecastPeriodDays} दिवसांचा AI मागणी अंदाज
+                </span>
+                <span className="bg-emerald-600 text-white text-[10px] font-extrabold px-2 py-0.5 rounded-full">
+                  +{cropForecast.predictedDemandChangePct}% मागणी वाढ
+                </span>
+                <span className="bg-white text-emerald-800 border border-emerald-200 text-[10px] font-bold px-2 py-0.5 rounded-full">
+                  अचूकता: {cropForecast.confidenceScore}%
+                </span>
+              </div>
+              <p className="text-gray-700 mt-1 leading-relaxed">
+                {cropForecast.demandDriver} अपेक्षित सरासरी दर: <strong>₹{cropForecast.predictedPriceRange.modal}/क्विंटल</strong>. (थेट ग्राहक मागणी: {cropForecast.buyerBreakdown.consumerDemandPct}% • उद्योग मागणी: {cropForecast.buyerBreakdown.bulkBuyerDemandPct}%)
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2 flex-shrink-0">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => navigate('/farmer/ai-assistant')}
+              className="text-xs font-bold border-emerald-300 hover:bg-emerald-100 text-emerald-900 whitespace-nowrap"
+            >
+              संपूर्ण AI सल्ला पहा →
+            </Button>
+            <Button
+              variant="primary"
+              size="sm"
+              onClick={() => navigate('/farmer/marketplace')}
+              className="text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white whitespace-nowrap"
+            >
+              थेट खरेदीदार शोधा
+            </Button>
+          </div>
+        </div>
+      )}
 
       {/* Interactive Price Trend Chart in Marathi */}
       <Card className="shadow-sm border-gray-200">

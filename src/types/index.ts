@@ -145,6 +145,10 @@ export interface Buyer {
   email?: string;
   annualVolume?: number;
   gstin?: string;
+  buyerType?: 'bulk_buyer' | 'consumer_group';
+  consumerSavingsPct?: number;
+  farmerPremiumPct?: number;
+  minOrderQtyKg?: number;
 }
 
 export interface FPO {
@@ -411,4 +415,48 @@ export interface Notification {
   createdAt: string;
   expiresAt?: string;
   priority: 'low' | 'medium' | 'high';
+}
+
+export interface DemandForecast {
+  cropId: string;
+  cropName: string;
+  currentDemandLevel: 'high' | 'med' | 'low';
+  forecastPeriodDays: number;
+  predictedDemandChangePct: number;
+  predictedPriceRange: { min: number; max: number; modal: number };
+  demandDriver: string;
+  buyerBreakdown: {
+    consumerDemandPct: number;
+    bulkBuyerDemandPct: number;
+  };
+  recommendedAction: string;
+  confidenceScore: number;
+}
+
+export interface OptimizedRoutePoint {
+  id: string;
+  name: string;
+  type: 'pickup' | 'delivery';
+  location: string;
+  lat: number;
+  lng: number;
+  produceKg: number;
+  crop: string;
+  eta: string;
+  stopOrder: number;
+}
+
+export interface OptimizedRouteResult {
+  routeId: string;
+  transporterName: string;
+  vehicleType: string;
+  totalDistanceKm: number;
+  originalDistanceKm: number;
+  distanceSavedKm: number;
+  fuelSavedLiters: number;
+  costSavedRs: number;
+  efficiencyGainPct: number;
+  estimatedTimeHours: number;
+  stops: OptimizedRoutePoint[];
+  co2ReductionKg: number;
 }

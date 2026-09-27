@@ -33,7 +33,7 @@
     "farmer": "Farmer",
     "buyer": "Buyer / Trader",
     "fpo": "FPO",
-    "transport": "Truck Operator"
+    "transport": "Transport Operator"
   },
   "actions": {
     "startSelling": "Start Selling",
